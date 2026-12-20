@@ -48,14 +48,6 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .chart-card-heading:active { cursor: grabbing; }
 .chart-card-heading h3 { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; font: 700 1rem Manrope, sans-serif; text-overflow: ellipsis; white-space: nowrap; }
 .chart-actions { display: flex; flex: none; align-items: center; flex-wrap: wrap; justify-content: end; gap: .2rem; }
-.chart-actions-overflow { position: static; flex: none; }
-.chart-actions-overflow > summary { list-style: none; cursor: pointer; }
-.chart-actions-overflow > summary::-webkit-details-marker { display: none; }
-.chart-actions-overflow > summary::marker { content: ''; }
-.chart-actions-menu { position: absolute; z-index: 20; top: calc(100% + .35rem); right: 0; display: grid; gap: .2rem; min-width: min(13rem, calc(100vw - 2rem)); max-width: calc(100vw - 2rem); padding: .4rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--surface); box-shadow: 0 12px 30px #1522382b; }
-.chart-card:has(.chart-actions-overflow[open]) { z-index: 12; overflow: visible; }
-.chart-menu-action { width: 100%; min-height: 2.65rem; text-align: left; white-space: nowrap; }
-.chart-menu-action:hover { transform: none; }
 .chart-panel { position: relative; min-height: 250px; height: calc(var(--card-rows, 3) * 78px); padding: 1rem; }
 .chart-panel canvas { width: 100% !important; height: 100% !important; }
 .chart-panel:has(.aggregate-table) { overflow: auto; }

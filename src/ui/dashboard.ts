@@ -216,30 +216,18 @@ export class JobDashboard {
       this.updateAggregateDetails(spec.id);
       if (!this.aggregateDialog.open) { this.aggregateDialog.showModal(); this.aggregateHeading.focus(); }
     });
-    const overflow = document.createElement('details'); overflow.className = 'chart-actions-overflow';
-    const more = document.createElement('summary'); more.className = 'icon-button'; more.setAttribute('aria-label', this.t('moreChartActions')); more.title = this.t('moreChartActions');
-    more.dataset.chartControl = 'more';
-    const moreIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); moreIcon.setAttribute('viewBox', '0 0 24 24'); moreIcon.setAttribute('aria-hidden', 'true');
-    const morePath = document.createElementNS('http://www.w3.org/2000/svg', 'path'); morePath.setAttribute('d', 'M12 5h.01 M12 12h.01 M12 19h.01'); moreIcon.append(morePath); more.append(moreIcon);
-    const menu = document.createElement('div'); menu.className = 'chart-actions-menu'; menu.setAttribute('role', 'group'); menu.setAttribute('aria-label', this.t('moreChartActions')); menu.dataset.chartControl = 'menu';
-    const menuAction = (label: string, action: () => void): HTMLButtonElement => {
-      const button = this.button(label, 'chart-menu-action'); button.title = label;
-      button.dataset.chartControl = 'menu-action';
-      button.addEventListener('click', () => { overflow.open = false; action(); more.focus(); });
-      menu.append(button); return button;
-    };
-    overflow.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !overflow.open) return;
-      event.preventDefault(); overflow.open = false; more.focus();
+    const close = this.iconButton(this.t('closeChart'), 'M18 6 6 18 M6 6l12 12', 'close-chart-button');
+    close.dataset.chartControl = 'close';
+    close.addEventListener('click', () => {
+      const index = this.charts.list().findIndex((chart) => chart.id === spec.id);
+      this.charts.remove(spec.id); this.renderCharts();
+      queueMicrotask(() => {
+        const cards = [...this.options.root.querySelectorAll<HTMLElement>('.chart-card')];
+        const neighbor = cards[Math.min(index, cards.length - 1)]?.querySelector<HTMLButtonElement>('.close-chart-button');
+        (neighbor ?? this.options.root.querySelector<HTMLButtonElement>('.charts-heading .primary-button'))?.focus();
+      });
     });
-    menuAction(this.t('moveEarlier'), () => this.move(spec.id, -1));
-    menuAction(this.t('moveLater'), () => this.move(spec.id, 1));
-    menuAction(`${this.t('resizeChart')}: ${this.t('smaller')}`, () => this.resize(spec.id, -1));
-    menuAction(`${this.t('resizeChart')}: ${this.t('larger')}`, () => this.resize(spec.id, 1));
-    const close = menuAction(this.t('closeChart'), () => { this.charts.remove(spec.id); this.renderCharts(); });
-    close.classList.add('close-chart-button');
-    close.addEventListener('click', () => queueMicrotask(() => (this.options.root.querySelector<HTMLElement>('.chart-actions-overflow > summary') ?? this.options.root.querySelector<HTMLElement>('.charts-heading .primary-button'))?.focus()));
-    overflow.append(more, menu); actions.append(edit, details, overflow); heading.append(actions);
+    actions.append(edit, details, close); heading.append(actions);
     const panel = document.createElement('div'); panel.className = 'chart-panel'; panel.setAttribute('aria-live', 'polite');
     card.append(heading, panel, this.makeResizeHandle(spec)); return card;
   }
@@ -348,24 +336,8 @@ export class JobDashboard {
     };
     setLabel('[data-chart-control="edit"]', this.t('editChart'));
     setLabel('[data-chart-control="details"]', `${this.t('details')}: ${this.displayTitle(spec)}`);
-    setLabel('[data-chart-control="more"]', this.t('moreChartActions'));
+    setLabel('[data-chart-control="close"]', this.t('closeChart'));
     setLabel('[data-chart-control="resize"]', this.t('resizeHandle'));
-    const menu = card.querySelector<HTMLElement>('[data-chart-control="menu"]');
-    if (menu) menu.setAttribute('aria-label', this.t('moreChartActions'));
-    const labels = [this.t('moveEarlier'), this.t('moveLater'), `${this.t('resizeChart')}: ${this.t('smaller')}`, `${this.t('resizeChart')}: ${this.t('larger')}`, this.t('closeChart')];
-    card.querySelectorAll<HTMLButtonElement>('[data-chart-control="menu-action"]').forEach((button, index) => {
-      const label = labels[index];
-      if (label) { button.textContent = label; button.title = label; button.setAttribute('aria-label', label); }
-    });
-  }
-  private move(id: string, delta: number): void {
-    const list = this.charts.list(); const index = list.findIndex((chart) => chart.id === id); const target = Math.max(0, Math.min(list.length - 1, index + delta));
-    if (index < 0 || target === index) return;
-    const before = this.cardPositions();
-    const reordered = [...list]; const [entry] = reordered.splice(index, 1); reordered.splice(target, 0, entry!);
-    reordered.forEach((chart, order) => this.charts.move(chart.id, { ...chart.layout, order }));
-    this.resetPlacements();
-    this.announceMove(id, target); void this.renderCharts(); this.animateCardPositions(before);
   }
   private resetPlacements(): void {
     this.placements = new ChartGridPlacementState(initialChartPlacements(this.charts.list().map((chart) => ({ id: chart.id, width: chart.layout.columns, height: chart.layout.rows }))));
@@ -500,13 +472,6 @@ export class JobDashboard {
   }
   private announceMove(id: string, index: number): void {
     const spec = this.charts.get(id); if (spec) this.live.textContent = this.t('chartMoved', this.displayTitle(spec), index + 1);
-  }
-  private resize(id: string, delta: number): void {
-    const chart = this.charts.get(id); const placement = this.placements.list().find((item) => item.id === id);
-    if (!chart || !placement) return;
-    const width = Math.max(3, Math.min(12 - placement.column, chart.layout.columns + delta * 2));
-    const height = Math.max(2, Math.min(8, chart.layout.rows + delta));
-    this.resizePlacement(id, width, height);
   }
   private resizePlacement(id: string, width: number, height: number): void {
     this.placements.resize(id, width, height);

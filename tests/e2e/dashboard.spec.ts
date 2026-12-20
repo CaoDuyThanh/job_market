@@ -6,33 +6,15 @@ test('renders aggregates, creates a chart, and switches language and theme', asy
   await expect(page.locator('.chart-card')).toHaveCount(3);
   await expect(page.locator('.chart-card canvas').first()).toBeVisible();
   const card = page.locator('.chart-card').first();
-  for (const name of ['Edit chart', /Aggregate details:/]) {
+  for (const name of ['Edit chart', /Aggregate details:/, 'Close chart']) {
     const action = card.getByRole('button', { name });
     await expect(action).toBeVisible();
     await expect(action).toHaveAttribute('title');
   }
-  const moreActions = card.locator('.chart-actions-overflow > summary');
-  await expect(moreActions).toHaveAttribute('aria-label', 'More chart actions');
-  await page.keyboard.press('Escape');
-  await expect(moreActions).toBeFocused();
-  for (const name of ['Move earlier', 'Move later', 'Resize chart: Smaller', 'Resize chart: Larger', 'Close chart']) {
-    const action = card.getByRole('button', { name });
-    await expect(action).toBeVisible();
-    await expect(action).toHaveAttribute('title');
+  await expect(card.locator('.chart-actions-overflow')).toHaveCount(0);
+  for (const name of ['Move earlier', 'Move later', 'Resize chart: Smaller', 'Resize chart: Larger']) {
+    await expect(card.getByRole('button', { name })).toHaveCount(0);
   }
-  await moreActions.click();
-  const menu = card.locator('.chart-actions-menu');
-  const originalViewport = page.viewportSize();
-  for (const width of [originalViewport?.width ?? 1280, 390, 320]) {
-    await page.setViewportSize({ width, height: originalViewport?.height ?? 844 });
-    const bounds = await menu.boundingBox();
-    expect(bounds).not.toBeNull();
-    expect(bounds!.x).toBeGreaterThanOrEqual(0);
-    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  }
-  if (originalViewport) await page.setViewportSize(originalViewport);
-  await moreActions.click();
   await expect(page.getByRole('button', { name: 'Refresh data' })).toHaveAttribute('title', 'Refresh data');
   await expect(page.getByText(/Source content is treated as data/)).toHaveCount(0);
   await expect(page.getByText(/does not expose the current WebMCP/)).toHaveCount(0);
@@ -171,16 +153,14 @@ test('opens the selected chart aggregates in an accessible modal', async ({ page
   await expect(page.getByRole('dialog').getByRole('button', { name: 'Đóng chi tiết tổng hợp' })).toBeVisible();
 });
 
-test('keyboard movement reorders cards and announces the new position', async ({ page }) => {
+test('keyboard closes the selected chart and focuses a remaining close control', async ({ page }) => {
   await page.goto('/');
   const first = page.locator('.chart-card').first();
-  const firstId = await first.getAttribute('data-chart-id');
-  await first.locator('.chart-actions-overflow > summary').click();
-  const moveLater = first.getByRole('button', { name: 'Move later' });
-  await moveLater.focus();
+  await first.getByRole('button', { name: 'Close chart' }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.locator('.chart-card').nth(1)).toHaveAttribute('data-chart-id', firstId!);
-  await expect(page.getByRole('status')).toContainText(/moved to position 2/);
+  await expect(page.locator('.chart-card')).toHaveCount(2);
+  await expect(page.locator('.chart-card').first()).toHaveAttribute('data-chart-id', 'default-freelance');
+  await expect(page.locator('.chart-card').first().getByRole('button', { name: 'Close chart' })).toBeFocused();
 });
 
 test('dragging highlights the source and drop position before reordering', async ({ page, isMobile }) => {

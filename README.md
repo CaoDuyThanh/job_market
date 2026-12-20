@@ -13,7 +13,7 @@ Open the local URL Vite prints. The dashboard loads its bundled synthetic sample
 
 The Pages workflow does not pass a Sheet URL, so its build uses the synthetic sample. Add a public Sheet only after confirming its owner approves public access and redistribution.
 
-The Pages workflow enables Google Analytics using its public measurement ID. When enabled, the page sends visitor measurement data to Google. Review visitor privacy and consent requirements before deployment.
+The deployed site may send visitor usage data to third-party analytics services. Review privacy and consent requirements before deployment.
 
 ## Public CSV schema
 
@@ -43,7 +43,7 @@ Quote CSV cells containing commas, quotes, or line breaks using standard doubled
 
 - Three ephemeral starter charts show full-time roles, freelance skills, and full-time work arrangement. Each chart has its own query and nested AND/OR filter tree.
 - Create/edit supports bar, line, pie, scatter, and aggregate table views; arithmetic formulas use a parser and allowlisted numeric fields, never `eval` or generated code.
-- Use the More actions menu for move and size controls. Drag a chart heading to reorder; use the resize grip or keyboard controls to resize.
+- Use the close button to remove a chart. Drag a chart heading to reorder; use the resize grip or keyboard controls to resize.
 - Employment type, location pairs, unknown values, and source fields stay explicit. The dashboard shows aggregates and an accessible aggregate table, never individual rows.
 - Pay comparisons require matching pay type, period, gross/net basis, and currency. Currency conversion is optional and uses latest available reference rates from [Frankfurter](https://frankfurter.dev/); the rendered chart names the source, base currency, and rate date. There is no annualization or gross/net conversion. Rates older than seven days or missing are excluded with an explanation. Rate requests send only the target currency, not job rows.
 - The optional browser-agent integration feature-detects WebMCP and registers aggregate query/create/update/remove/move tools only when the current API exists. Inputs pass the same query/chart validation; outputs contain aggregate groups only, with size limits. Unsupported browsers keep the manual UI.
