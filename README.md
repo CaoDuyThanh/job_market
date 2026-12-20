@@ -79,7 +79,7 @@ Direct dependency licenses checked from installed package metadata: Chart.js, Vi
 
 ## GitHub Pages deployment
 
-Pages publishes the generated `dist/` folder from the repository root path. A manual workflow is provided at [`.github/workflows/pages.yml`](.github/workflows/pages.yml); it runs unit tests, browser checks, and the production build before uploading the artifact. Configure the repository’s Pages source to **GitHub Actions**, then manually run **Deploy dashboard to GitHub Pages**. The workflow sets the base URL from the repository name. This deployment does not configure a Google Sheet URL and uses the bundled synthetic sample. Add a public Sheet only after its owner approves access and redistribution.
+Pages publishes the generated `dist/` folder from the repository root path. The [Pages workflow](.github/workflows/pages.yml) runs unit tests, browser checks, and the production build before uploading the artifact on pushes to `master`; it can also be run manually. Configure the repository’s Pages source to **GitHub Actions**. The workflow sets the base URL from the repository name. It does not configure a Google Sheet URL and uses the bundled synthetic sample. Add a public Sheet only after its owner approves access and redistribution.
 
 ## Source and security notes
 
